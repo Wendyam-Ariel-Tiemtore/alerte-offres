@@ -34,6 +34,8 @@ class Criteres:
         self.titre_a_confirmer = Termes(conf.get("mots_titre_a_confirmer"))
         self.confirmation = Termes(conf.get("mots_confirmation"))
         self.theses = Termes(conf.get("mots_theses"))
+        self.exclure_theses = Termes(conf.get("exclure_theses"))
+        self.confirmations_min = int(conf.get("confirmations_min", 1))
         self.exclure_titre = Termes(conf.get("exclure_titre"))
         self.excl_permis = bool(conf.get("exclure_permis_obligatoire", True))
         self.excl_nat = bool(conf.get("exclure_nationalite_francaise", True))
@@ -67,6 +69,9 @@ def evaluer(offre: Offre, c: Criteres) -> tuple[bool, str]:
         return False, "hors de France"
 
     if offre.categorie == "these":
+        loin = c.exclure_theses.premier(titre)
+        if loin:
+            return False, f"thèse hors profil ({loin})"
         mot = c.theses.premier(" ".join([titre, normaliser(offre.mots)]))
         if not mot:
             return False, "thèse hors thématique"
@@ -76,7 +81,7 @@ def evaluer(offre: Offre, c: Criteres) -> tuple[bool, str]:
         mot = c.titre_postes.premier(titre)
         if not mot:
             mot_large = c.titre_a_confirmer.premier(titre)
-            if not (mot_large and c.confirmation.premier(texte)):
+            if not (mot_large and len(c.confirmation.tous(texte)) >= c.confirmations_min):
                 return False, "intitulé hors thématique"
         if offre.contrat and _RE_CONTRAT_EXCLU.search(normaliser(offre.contrat)):
             return False, f"contrat exclu ({offre.contrat})"

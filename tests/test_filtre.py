@@ -109,3 +109,28 @@ def test_hors_de_france():
     o.remarques.append("hors de France")
     ok, raison = evaluer(o, C)
     assert not ok and raison == "hors de France"
+
+
+def test_theses_hors_profil_exclues():
+    for t in ["Statistical physics of wet active systems", "Transfert d'objets humain–robot humanoïde",
+              "Co-optimisation des budgets de représentation dans les modèles vision-langage"]:
+        ok, raison = evaluer(offre(t, "Début : 01/10/2027", categorie="these",
+                                   mots="Science de la donnée (stockage, sécurité, mesure, analyse)"), C)
+        assert not ok, (t, raison)
+
+
+def test_these_climat_gardee():
+    ok, raison = evaluer(offre("Extrêmes saisonniers humides et secs dans les moyennes latitudes",
+                               "Début : 01/10/2027", categorie="these"), C)
+    assert ok, raison
+
+
+def test_intitule_donnees_retenu():
+    ok, raison = evaluer(offre("Chargé de mission gouvernance des données", "Prise de poste : octobre 2027"), C)
+    assert ok, raison
+
+
+def test_confirmation_exige_deux_mots():
+    ok, _ = evaluer(offre("Ingénieur d'études en analyses des sources historiques",
+                          "Traitement de corpus et de données anciennes. Prise de poste : octobre 2027"), C)
+    assert not ok

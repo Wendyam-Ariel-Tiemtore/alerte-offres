@@ -47,5 +47,8 @@ class Termes:
                 return t
         return None
 
+    def tous(self, texte_normalise: str) -> list[str]:
+        return [t for t, m in self.motifs if m.search(texte_normalise)]
+
     def __bool__(self):
         return bool(self.motifs)

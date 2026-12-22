@@ -61,7 +61,9 @@ def lire_offre(html: str, numero: int) -> Offre | None:
     paires = _paires(article)
     texte = re.sub(r"[ \t]+", " ", article.get_text("\n"))
     texte = "\n".join(l.strip() for l in texte.split("\n") if l.strip())
-    mots = " ".join(v for k, v in paires.items() if re.search(r"Champ|Mots|Intitulé du doctorat|Fonction", k))
+    mots = " ".join(v for k, v in paires.items() if re.search(r"Champ|Mots|Intitulé du doctorat", k))
+    # Étiquette ajoutée d'office à toutes les thèses du CEA : elle ne dit rien du sujet.
+    mots = re.sub(r"Data intelligence dont Intelligence Artificielle", " ", mots, flags=re.I)
     lieu = paires.get("Lieu de travail", "")
     pays_these = ""
     m = re.search(r"Pays d'obtention du doctorat\s*\n\s*(.+)", texte)

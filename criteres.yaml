@@ -21,6 +21,8 @@ exclure_fonctionnaires_seulement: true # emploi public fermé aux contractuels
 
 # Un poste est retenu si son intitulé contient l'un de ces mots…
 mots_titre_postes:
+  - data
+  - donnee
   - data scientist
   - data analyst
   - data analyste
@@ -47,7 +49,7 @@ mots_titre_postes:
   - intelligence artificielle
   - epidemiolog
 
-# … ou s'il contient l'un de ces mots ET que l'annonce parle de données (liste suivante).
+# … ou s'il contient l'un de ces mots ET que l'annonce cite au moins 2 mots différents de la liste suivante.
 mots_titre_a_confirmer:
   - charge d etudes
   - charge e d etudes
@@ -63,6 +65,7 @@ mots_titre_a_confirmer:
   - risques climatiques
   - modelisation
   - evaluation des politiques
+confirmations_min: 2
 mots_confirmation:
   - statisti
   - donnees
@@ -73,33 +76,117 @@ mots_confirmation:
   - econometr
   - indicateurs
   - traitement de donnees
+  - modelisation
+  - sig
+  - qgis
+  - power bi
+  - stata
 
-# Une thèse est retenue si son intitulé, ses champs scientifiques ou ses mots clés contiennent l'un de ces mots.
+# Une thèse est retenue si son intitulé ou ses mots clés contiennent l'un de ces mots…
 mots_theses:
   - statisti
-  - science de la donnee
-  - science des donnees
-  - donnees
-  - data
-  - apprentissage automatique
-  - apprentissage statistique
-  - machine learning
-  - intelligence artificielle
-  - bayes
+  - biostatisti
   - econometr
   - demograph
-  - population
   - epidemiolog
   - sante publique
+  - population
   - inegalites
-  - risque
+  - migration
+  - fecondit
+  - mortalit
+  - survie
+  - enquete
+  - sondage
+  - sociolog
+  - econom
+  - geograph
+  - urbain
+  - territori
+  - risques naturels
+  - risque climatique
+  - risques climatiques
+  - aleas
+  - catastrophe
+  - assurance
+  - actuari
   - climat
+  - extremes
+  - secheresse
+  - inondation
   - geospati
-  - spatial
+  - spatio
   - geomati
   - sig
   - teledetection
+  - science des donnees
+  - sciences des donnees
+  - data science
+  - donnees massives
+  - analyse de donnees
+  - analyse des donnees
+  - apprentissage statistique
+  - apprentissage automatique
+  - machine learning
+  - bayes
+  - inference
+  - causal
+  - stochasti
+  - modelisation statistique
   - mathematiques appliquees
+
+# … sauf si son intitulé relève d'un domaine trop éloigné du profil.
+exclure_theses:
+  - physique
+  - physics
+  - plasma
+  - tokamak
+  - quantique
+  - quantum
+  - photon
+  - optique
+  - optical
+  - laser
+  - chimie
+  - chimique
+  - chemistry
+  - molecul
+  - polymere
+  - materiau
+  - nanomateri
+  - nano
+  - catalys
+  - mecanique
+  - fluide
+  - acoustique
+  - electroni
+  - semi conducteur
+  - supraconduct
+  - circuit
+  - puce
+  - hardware
+  - materiel
+  - embarque
+  - compilat
+  - radio
+  - antenne
+  - capteur
+  - spectro
+  - robot
+  - humanoide
+  - vision langage
+  - vision language
+  - video
+  - flot optique
+  - detection d objets
+  - entropie
+  - cryptograph
+  - biochimi
+  - proteine
+  - cellul
+  - genom
+  - medicament
+  - microfluidi
 
 # Intitulés à écarter (niveau ou type de contrat).
 exclure_titre:
