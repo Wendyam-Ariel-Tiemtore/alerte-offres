@@ -1,0 +1,167 @@
+# Critères de l'alerte. Modifiable directement sur GitHub (icône crayon « Edit »).
+# Les mots sont comparés sans accents, sans majuscules et sans ponctuation :
+# « Chargé(e) d'études » devient « charge e d etudes ».
+# Un mot est cherché en début de mot : « statisti » trouve « statistique » et « statisticien ».
+# Les mots de 4 lettres ou moins (sig, ia…) et ceux qui finissent par « ! » doivent être des mots entiers.
+
+# Fenêtre de prise de poste recherchée (bornes incluses).
+debut_min: 2027-09-01
+debut_max: 2027-12-31
+
+# Offres sans date de début écrite :
+# - thèses : gardées, sauf si une date hors fenêtre est écrite (elles démarrent presque toutes à la rentrée) ;
+# - postes : gardés seulement s'ils sont publiés à partir de cette date
+#   (un poste « dès que possible » publié en été démarre en général à l'automne).
+postes_sans_date_a_partir_du: 2027-06-15
+
+# Exclusions liées au profil (mettre false pour désactiver).
+exclure_permis_obligatoire: true       # pas de permis B
+exclure_nationalite_francaise: true    # poste réservé aux Français ou habilitation défense
+exclure_fonctionnaires_seulement: true # emploi public fermé aux contractuels
+
+# Un poste est retenu si son intitulé contient l'un de ces mots…
+mots_titre_postes:
+  - data scientist
+  - data analyst
+  - data analyste
+  - analyste de donnees
+  - analyste data
+  - analyse de donnees
+  - analyse des donnees
+  - science des donnees
+  - sciences des donnees
+  - data science
+  - data manager
+  - gestionnaire de donnees
+  - data engineer
+  - ingenieur data
+  - ingenieur donnees
+  - ingenieur de donnees
+  - statisti
+  - biostatisti
+  - demograph
+  - econometr
+  - geomati
+  - sig
+  - machine learning
+  - intelligence artificielle
+  - epidemiolog
+
+# … ou s'il contient l'un de ces mots ET que l'annonce parle de données (liste suivante).
+mots_titre_a_confirmer:
+  - charge d etudes
+  - charge e d etudes
+  - chargee d etudes
+  - charge d etude
+  - charge e d etude
+  - chargee d etude
+  - ingenieur d etudes
+  - ingenieur e d etudes
+  - observatoire
+  - observation
+  - risques naturels
+  - risques climatiques
+  - modelisation
+  - evaluation des politiques
+mots_confirmation:
+  - statisti
+  - donnees
+  - data
+  - python
+  - sql
+  - enquete
+  - econometr
+  - indicateurs
+  - traitement de donnees
+
+# Une thèse est retenue si son intitulé, ses champs scientifiques ou ses mots clés contiennent l'un de ces mots.
+mots_theses:
+  - statisti
+  - science de la donnee
+  - science des donnees
+  - donnees
+  - data
+  - apprentissage automatique
+  - apprentissage statistique
+  - machine learning
+  - intelligence artificielle
+  - bayes
+  - econometr
+  - demograph
+  - population
+  - epidemiolog
+  - sante publique
+  - inegalites
+  - risque
+  - climat
+  - geospati
+  - spatial
+  - geomati
+  - sig
+  - teledetection
+  - mathematiques appliquees
+
+# Intitulés à écarter (niveau ou type de contrat).
+exclure_titre:
+  - stage
+  - stagiaire
+  - internship
+  - alternance
+  - alternant
+  - apprenti!
+  - apprentie!
+  - apprentis!
+  - en apprentissage
+  - contrat d apprentissage
+  - interim
+  - post doc
+  - postdoc
+  - post doctora
+  - postdoctora
+  - senior
+  - confirme
+  - experimente
+  - lead
+  - head of
+  - directeur
+  - directrice
+  - chef de service
+  - chef de bureau
+  - chef de projet
+  - responsable de service
+  - cdd de 3 mois
+
+# Recherches lancées sur chaque site.
+sources:
+  choisir_le_service_public:
+    actif: true
+    pages_max: 5
+    mots_cles:
+      - data scientist
+      - data analyst
+      - statisticien
+      - chargé d'études statistiques
+      - analyste de données
+      - science des données
+      - démographe
+      - économètre
+      - géomaticien
+      - risques naturels
+      - observatoire
+      - doctorant
+  france_travail:
+    actif: true          # nécessite les secrets FT_CLIENT_ID et FT_CLIENT_SECRET
+    mots_cles:
+      - data scientist
+      - data analyst
+      - statisticien
+      - analyste de données
+      - chargé d'études statistiques
+      - démographe
+      - géomaticien
+      - biostatisticien
+      - data manager
+  abg:
+    actif: true          # thèses proposées par les laboratoires (encadrement fourni) et emplois de recherche
+    id_depart: 140900    # utilisé seulement au tout premier passage
+    arret_apres_absences: 60

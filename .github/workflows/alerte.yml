@@ -1,0 +1,61 @@
+name: Alerte offres
+
+on:
+  schedule:
+    - cron: "23 5 * * *"   # chaque jour vers 6 h 23 (heure d'hiver de Paris), 7 h 23 en été
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "normal (envoie et mémorise), essai (affiche seulement) ou test-mail"
+        default: normal
+        type: choice
+        options: [normal, essai, test-mail]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: alerte-offres
+  cancel-in-progress: false
+
+jobs:
+  alerte:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Installer
+        run: pip install -r requirements.txt
+
+      - name: Vérifier le code
+        run: python -m pytest -q
+
+      - name: Chercher les offres et envoyer le courriel
+        env:
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          MAIL_TO: ${{ secrets.MAIL_TO }}
+          FT_CLIENT_ID: ${{ secrets.FT_CLIENT_ID }}
+          FT_CLIENT_SECRET: ${{ secrets.FT_CLIENT_SECRET }}
+          MODE: ${{ github.event.inputs.mode || 'normal' }}
+        run: |
+          case "$MODE" in
+            essai) python -m alerte --essai ;;
+            test-mail) python -m alerte --test-mail ;;
+            *) python -m alerte ;;
+          esac
+
+      - name: Mémoriser les offres déjà signalées
+        if: ${{ (github.event.inputs.mode || 'normal') == 'normal' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add etat/etat.json
+          git diff --cached --quiet || git commit -m "Mémoire de l'alerte du $(date +%F)"
+          git push
