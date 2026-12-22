@@ -21,6 +21,7 @@ LinkedIn, l'Apec, Welcome to the Jungle et Indeed ne sont pas couverts : ils n'o
    - `SMTP_USER` : l'adresse Gmail qui envoie (ex. prenom.nom@gmail.com) ;
    - `SMTP_PASSWORD` : le mot de passe d'application ;
    - `MAIL_TO` (facultatif) : l'adresse qui reçoit, si elle est différente.
+   **Si Google ne propose pas de mot de passe d'application**, passer par Resend (gratuit, 100 courriels par jour) : créer un compte sur https://resend.com avec l'adresse qui doit recevoir les alertes, puis API Keys → Create API Key (permission « Sending access »). Ajouter le secret `RESEND_API_KEY` et vérifier que `MAIL_TO` (ou à défaut `SMTP_USER`) est cette même adresse. Resend est alors utilisé à la place de Gmail ; l'expéditeur affiché est onboarding@resend.dev.
 3. **France Travail (facultatif, recommandé).** Créer un compte sur https://francetravail.io, créer une application, l'abonner à l'API « Offres d'emploi v2 », puis ajouter deux secrets : `FT_CLIENT_ID` et `FT_CLIENT_SECRET`. Sans eux, cette source est simplement ignorée.
 4. **Tester.** Onglet Actions → « Alerte offres » → Run workflow → mode `test-mail` : un courriel de test doit arriver. Puis mode `essai` : le journal affiche chaque offre lue, gardée ou écartée, avec la raison, sans rien envoyer.
 

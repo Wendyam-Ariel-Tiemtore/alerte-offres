@@ -10,6 +10,8 @@ import ssl
 from datetime import date
 from email.message import EmailMessage
 
+import requests
+
 from .modele import Offre
 
 log = logging.getLogger(__name__)
@@ -97,9 +99,16 @@ def verifier_identifiants(utilisateur: str, mot_de_passe: str) -> list[str]:
 
 
 def envoyer(sujet: str, texte: str, corps_html: str | None = None):
-    utilisateur = os.environ["SMTP_USER"].strip()
-    mot_de_passe = re.sub(r"\s+", "", os.environ["SMTP_PASSWORD"])  # « abcd efgh ijkl mnop » → 16 lettres
+    """Envoi par l'API Resend si RESEND_API_KEY existe, sinon par SMTP (Gmail par défaut)."""
+    cle_resend = (os.environ.get("RESEND_API_KEY") or "").strip()
+    utilisateur = (os.environ.get("SMTP_USER") or "").strip()
     destinataire = (os.environ.get("MAIL_TO") or "").strip() or utilisateur
+    if cle_resend:
+        if not destinataire:
+            raise RuntimeError("Ajoute le secret MAIL_TO : l'adresse de ton compte Resend.")
+        envoyer_resend(cle_resend, destinataire, sujet, texte, corps_html)
+        return
+    mot_de_passe = re.sub(r"\s+", "", os.environ["SMTP_PASSWORD"])  # « abcd efgh ijkl mnop » → 16 lettres
     hote_defaut = not os.environ.get("SMTP_HOST")
     if hote_defaut:
         for p in verifier_identifiants(utilisateur, mot_de_passe):
@@ -116,3 +125,16 @@ def envoyer(sujet: str, texte: str, corps_html: str | None = None):
     with smtplib.SMTP_SSL(hote, port, context=ssl.create_default_context(), timeout=60) as s:
         s.login(utilisateur, mot_de_passe)
         s.send_message(msg)
+
+
+def envoyer_resend(cle: str, destinataire: str, sujet: str, texte: str, corps_html: str | None):
+    """API Resend : sans domaine vérifié, l'envoi part de onboarding@resend.dev vers l'adresse du compte."""
+    expediteur = os.environ.get("RESEND_FROM") or "Alerte offres <onboarding@resend.dev>"
+    donnees = {"from": expediteur, "to": [destinataire], "subject": sujet, "text": texte}
+    if corps_html:
+        donnees["html"] = corps_html
+    r = requests.post("https://api.resend.com/emails", json=donnees, timeout=60,
+                      headers={"Authorization": f"Bearer {cle}", "Content-Type": "application/json"})
+    if r.status_code >= 300:
+        raise RuntimeError(f"Resend a refusé l'envoi ({r.status_code}) : {r.text[:300]}")
+    log.info("Courriel remis à Resend (%s).", r.json().get("id", "?"))

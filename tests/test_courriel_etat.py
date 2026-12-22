@@ -35,3 +35,29 @@ def test_verifier_identifiants():
     from alerte.courriel import verifier_identifiants
     assert verifier_identifiants("prenom.nom@gmail.com", "abcdefghijklmnop") == []
     assert len(verifier_identifiants("prenom nom", "abc")) == 2
+
+
+def test_envoi_resend(monkeypatch):
+    import alerte.courriel as c
+    appels = {}
+
+    class Rep:
+        status_code = 200
+        text = "{}"
+
+        def json(self):
+            return {"id": "abc"}
+
+    def faux_post(url, json, timeout, headers):
+        appels.update(url=url, json=json, headers=headers)
+        return Rep()
+
+    monkeypatch.setattr(c.requests, "post", faux_post)
+    monkeypatch.setenv("RESEND_API_KEY", "re_test")
+    monkeypatch.setenv("SMTP_USER", "moi@gmail.com")
+    monkeypatch.delenv("MAIL_TO", raising=False)
+    c.envoyer("Sujet", "Texte", "<p>Texte</p>")
+    assert appels["url"] == "https://api.resend.com/emails"
+    assert appels["json"]["to"] == ["moi@gmail.com"]
+    assert appels["json"]["from"].endswith("<onboarding@resend.dev>")
+    assert appels["headers"]["Authorization"] == "Bearer re_test"
