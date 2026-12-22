@@ -137,8 +137,8 @@ mots_theses:
 
 # … sauf si son intitulé relève d'un domaine trop éloigné du profil.
 exclure_theses:
-  - physique
-  - physics
+  - physique!
+  - physics!
   - plasma
   - tokamak
   - quantique

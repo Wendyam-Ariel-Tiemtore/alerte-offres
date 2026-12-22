@@ -134,3 +134,9 @@ def test_confirmation_exige_deux_mots():
     ok, _ = evaluer(offre("Ingénieur d'études en analyses des sources historiques",
                           "Traitement de corpus et de données anciennes. Prise de poste : octobre 2027"), C)
     assert not ok
+
+
+def test_mecanismes_physiques_pas_exclus():
+    ok, raison = evaluer(offre("Extrêmes saisonniers humides et secs : mécanismes physiques et prévisibilité",
+                               "Début : 01/10/2027", categorie="these"), C)
+    assert ok, raison
