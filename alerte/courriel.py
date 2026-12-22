@@ -2,13 +2,17 @@
 from __future__ import annotations
 
 import html
+import logging
 import os
+import re
 import smtplib
 import ssl
 from datetime import date
 from email.message import EmailMessage
 
 from .modele import Offre
+
+log = logging.getLogger(__name__)
 
 RUBRIQUES = [
     ("these", "Thèses avec sujet et encadrement fournis"),
@@ -79,10 +83,27 @@ def composer(offres: list[Offre], jour: date, fenetre: str = "") -> tuple[str, s
     return sujet, "\n".join(texte), "".join(h)
 
 
+def verifier_identifiants(utilisateur: str, mot_de_passe: str) -> list[str]:
+    """Contrôles de forme, sans jamais afficher les valeurs."""
+    problemes = []
+    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[a-z]{2,}", utilisateur, flags=re.I):
+        problemes.append(f"SMTP_USER ne ressemble pas à une adresse mail ({len(utilisateur)} caractères)")
+    if not re.fullmatch(r"[a-z]{16}", mot_de_passe):
+        problemes.append(
+            f"SMTP_PASSWORD fait {len(mot_de_passe)} caractères une fois les espaces retirés ; "
+            "un mot de passe d'application Google fait 16 lettres minuscules"
+        )
+    return problemes
+
+
 def envoyer(sujet: str, texte: str, corps_html: str | None = None):
-    utilisateur = os.environ["SMTP_USER"]
-    mot_de_passe = os.environ["SMTP_PASSWORD"]
-    destinataire = os.environ.get("MAIL_TO") or utilisateur
+    utilisateur = os.environ["SMTP_USER"].strip()
+    mot_de_passe = re.sub(r"\s+", "", os.environ["SMTP_PASSWORD"])  # « abcd efgh ijkl mnop » → 16 lettres
+    destinataire = (os.environ.get("MAIL_TO") or "").strip() or utilisateur
+    hote_defaut = not os.environ.get("SMTP_HOST")
+    if hote_defaut:
+        for p in verifier_identifiants(utilisateur, mot_de_passe):
+            log.warning(p)
     hote = os.environ.get("SMTP_HOST") or "smtp.gmail.com"
     port = int(os.environ.get("SMTP_PORT") or 465)
     msg = EmailMessage()

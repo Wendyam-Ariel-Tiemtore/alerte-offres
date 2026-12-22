@@ -29,3 +29,9 @@ def test_etat_memoire(tmp_path):
     assert not e2.deja_vu("ABG:2")  # oubliée après 150 jours
     assert e2.donnees["abg_dernier_id"] == 141318
     assert "ABG:1" not in (tmp_path / "etat.json").read_text()
+
+
+def test_verifier_identifiants():
+    from alerte.courriel import verifier_identifiants
+    assert verifier_identifiants("prenom.nom@gmail.com", "abcdefghijklmnop") == []
+    assert len(verifier_identifiants("prenom nom", "abc")) == 2
